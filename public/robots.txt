@@ -1,0 +1,6 @@
+# Constructora CATOVI — https://catovi.com
+User-agent: *
+Allow: /
+Disallow: /contact.php
+
+Sitemap: https://catovi.com/sitemap.xml

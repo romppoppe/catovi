@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-limestone font-sans text-charcoal antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display font-normal text-charcoal;
+  }
+
+  ::selection {
+    @apply bg-bronze-light text-charcoal;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-1 ring-bronze ring-offset-2 ring-offset-limestone;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  /* Contenedor editorial con márgenes generosos */
+  .container-editorial {
+    @apply mx-auto w-full max-w-editorial px-6 sm:px-10 lg:px-16;
+  }
+
+  /* Antetítulo arquitectónico: mayúsculas espaciadas con filete de bronce */
+  .eyebrow {
+    @apply inline-flex items-center gap-4 font-sans text-eyebrow font-medium uppercase text-bronze;
+  }
+
+  .eyebrow::before {
+    content: '';
+    @apply block h-px w-10 bg-current;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-3 bg-charcoal px-8 py-4 font-sans text-xs font-medium uppercase tracking-wide text-limestone transition-colors duration-400 ease-architectural hover:bg-bronze;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-3 border border-charcoal/30 px-8 py-4 font-sans text-xs font-medium uppercase tracking-wide text-charcoal transition-colors duration-400 ease-architectural hover:border-charcoal hover:bg-charcoal hover:text-limestone;
+  }
+
+  .btn-outline-light {
+    @apply inline-flex items-center justify-center gap-3 border border-white/40 px-8 py-4 font-sans text-xs font-medium uppercase tracking-wide text-white transition-colors duration-400 ease-architectural hover:border-white hover:bg-white hover:text-charcoal;
+  }
+
+  /* Enlace con subrayado que crece desde la izquierda */
+  .link-underline {
+    @apply relative inline-block;
+  }
+
+  .link-underline::after {
+    content: '';
+    @apply absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-current transition-transform duration-600 ease-architectural;
+  }
+
+  .link-underline:hover::after,
+  .link-underline[aria-current='page']::after {
+    @apply scale-x-100;
+  }
+}

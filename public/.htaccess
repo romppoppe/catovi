@@ -1,0 +1,102 @@
+# =====================================================================
+#  Constructora CATOVI — catovi.com
+#  Apache (cPanel) · SPA React + PHP
+#  Este archivo se copia a dist/.htaccess con `npm run build`.
+#  Súbalo junto con el resto de dist/ a la raíz del dominio en cPanel.
+# =====================================================================
+
+Options -MultiViews -Indexes
+DirectoryIndex index.html index.php
+AddDefaultCharset utf-8
+
+# ---------------------------------------------------------------------
+#  Enrutamiento
+# ---------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # 1. Forzar HTTPS (contempla proxies/CDN que envían X-Forwarded-Proto)
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # 2. Bloquear archivos ocultos (.env, .git, etc.), excepto /.well-known (SSL de cPanel)
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule (^|/)\. - [F,L]
+
+  # 3. Archivos y carpetas reales (contact.php, assets/*, imágenes, robots.txt,
+  #    sitemap.xml) se sirven o ejecutan directamente.
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # 4. Recursos estáticos inexistentes devuelven 404 real (no la SPA),
+  #    para que una imagen o PDF faltante no cargue el sitio completo.
+  RewriteCond %{REQUEST_URI} \.(?:js|mjs|css|map|json|xml|txt|png|jpe?g|gif|webp|avif|svg|ico|pdf|woff2?|ttf|php)$ [NC]
+  RewriteRule ^ - [R=404,L]
+
+  # 5. Todas las demás rutas (/nosotros, /contacto, /proyectos/...) → React Router
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# ---------------------------------------------------------------------
+#  Cabeceras de seguridad
+# ---------------------------------------------------------------------
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+  Header unset X-Powered-By
+</IfModule>
+
+# ---------------------------------------------------------------------
+#  Compresión
+# ---------------------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/xml application/javascript text/javascript application/json image/svg+xml
+</IfModule>
+
+# ---------------------------------------------------------------------
+#  Caché del navegador
+# ---------------------------------------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 month"
+
+  # HTML y metadatos siempre frescos (cada build cambia los nombres de los bundles)
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType application/xml "access plus 1 day"
+  ExpiresByType text/xml "access plus 1 day"
+  ExpiresByType text/plain "access plus 1 day"
+  ExpiresByType application/json "access plus 0 seconds"
+
+  # JS y CSS de Vite (con hash en el nombre)
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType text/css "access plus 1 year"
+
+  # Imágenes, documentos y fuentes
+  ExpiresByType image/webp "access plus 6 months"
+  ExpiresByType image/avif "access plus 6 months"
+  ExpiresByType image/jpeg "access plus 6 months"
+  ExpiresByType image/png "access plus 6 months"
+  ExpiresByType image/svg+xml "access plus 6 months"
+  ExpiresByType image/x-icon "access plus 6 months"
+  ExpiresByType application/pdf "access plus 1 month"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Bundles con hash de Vite (p. ej. index-DmeKZmxC.js): inmutables
+  <FilesMatch "-[A-Za-z0-9_-]{8}\.(js|css)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # index.html y el backend nunca se cachean
+  <FilesMatch "^(index\.html|contact\.php)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
+</IfModule>
