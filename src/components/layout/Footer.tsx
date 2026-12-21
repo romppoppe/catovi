@@ -1,39 +1,11 @@
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowUpRight, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { buildPhoneLink, buildWhatsAppLink, company } from '../../data/company';
-import { projects, PROJECT_STATUS_LABELS } from '../../data/projects';
+import { getStatusLabel, projects } from '../../data/projects';
 import { NAV_ITEMS } from './Navbar';
+import CatoviLogo from '../ui/CatoviLogo';
+import { FacebookIcon, InstagramIcon, LinkedinIcon } from '../ui/SocialIcons';
 import { WhatsAppIcon } from './WhatsAppFloat';
-
-interface IconProps {
-  className?: string;
-}
-
-function InstagramIcon({ className }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true" className={className}>
-      <rect x="3" y="3" width="18" height="18" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.5" cy="6.5" r="0.75" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-function FacebookIcon({ className }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
-      <path d="M13.5 21v-7.5h2.53l.38-2.94H13.5V8.69c0-.85.24-1.43 1.46-1.43h1.56V4.63A20.9 20.9 0 0 0 14.25 4.5c-2.25 0-3.79 1.37-3.79 3.89v2.17H7.92v2.94h2.54V21h3.04z" />
-    </svg>
-  );
-}
-
-function LinkedinIcon({ className }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
-      <path d="M6.94 8.5H3.56V20h3.38V8.5zM5.25 3A1.97 1.97 0 1 0 5.25 6.94 1.97 1.97 0 0 0 5.25 3zM20.44 13.3c0-3.09-1.65-4.53-3.85-4.53a3.32 3.32 0 0 0-3 1.65V8.5h-3.38V20h3.38v-5.69c0-1.5.28-2.95 2.14-2.95 1.83 0 1.85 1.71 1.85 3.05V20h3.38l-.52-6.7z" />
-    </svg>
-  );
-}
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -43,7 +15,7 @@ export default function Footer() {
 
   const socialLinks = [
     { label: 'Instagram', href: company.socials.instagram, Icon: InstagramIcon },
-    { label: 'Facebook', href: company.socials.facebook, Icon: FacebookIcon },
+    { label: 'Facebook de Torres de Luca', href: company.socials.facebook, Icon: FacebookIcon },
     { label: 'LinkedIn', href: company.socials.linkedin, Icon: LinkedinIcon },
   ].filter((social): social is { label: string; href: string; Icon: typeof InstagramIcon } => Boolean(social.href));
 
@@ -86,11 +58,8 @@ export default function Footer() {
       <div className="container-editorial grid gap-14 py-20 md:grid-cols-2 lg:grid-cols-12 lg:gap-10">
         {/* Marca y reseña */}
         <div className="lg:col-span-4">
-          <Link to="/" aria-label="Constructora CATOVI — Inicio" className="inline-flex flex-col leading-none">
-            <span className="font-display text-[2rem] font-medium tracking-[0.18em] text-white">CATOVI</span>
-            <span className="mt-1 font-sans text-[0.5625rem] font-medium uppercase tracking-architectural text-bronze-light">
-              Constructora
-            </span>
+          <Link to="/" aria-label="Constructora CATOVI — Inicio" className="inline-flex">
+            <CatoviLogo tone="light" size="lg" />
           </Link>
           <p className="mt-8 max-w-sm font-sans text-sm leading-relaxed">{company.aboutSummary}</p>
 
@@ -138,7 +107,7 @@ export default function Footer() {
                     {project.name}
                   </span>
                   <span className="mt-1 block text-xs uppercase tracking-wide text-white/50">
-                    {PROJECT_STATUS_LABELS[project.status]} · {project.location.city}
+                    {getStatusLabel(project)} · {project.location.city}
                   </span>
                 </Link>
               </li>
@@ -165,24 +134,35 @@ export default function Footer() {
             </li>
             <li className="flex gap-3">
               <Phone className="mt-0.5 h-4 w-4 shrink-0 text-bronze-light" strokeWidth={1.5} />
-              <a href={buildPhoneLink()} className="transition-colors duration-400 hover:text-white">
-                {company.contact.phoneDisplay}
-              </a>
+              <span className="flex flex-col gap-1">
+                <a href={buildPhoneLink()} className="transition-colors duration-400 hover:text-white">
+                  {company.contact.phoneDisplay}
+                </a>
+                {company.contact.landlines?.map((line) => (
+                  <a key={line.tel} href={`tel:${line.tel}`} className="transition-colors duration-400 hover:text-white">
+                    {line.display}
+                  </a>
+                ))}
+              </span>
             </li>
             <li className="flex gap-3">
               <Mail className="mt-0.5 h-4 w-4 shrink-0 text-bronze-light" strokeWidth={1.5} />
               <span className="flex flex-col gap-1">
-                <a href={`mailto:${company.contact.emailSales}`} className="transition-colors duration-400 hover:text-white">
-                  {company.contact.emailSales}
-                </a>
                 <a href={`mailto:${company.contact.emailPrimary}`} className="transition-colors duration-400 hover:text-white">
                   {company.contact.emailPrimary}
+                </a>
+                <a href={`mailto:${company.contact.emailSales}`} className="transition-colors duration-400 hover:text-white">
+                  {company.contact.emailSales}
                 </a>
               </span>
             </li>
             <li className="flex gap-3">
               <Clock className="mt-0.5 h-4 w-4 shrink-0 text-bronze-light" strokeWidth={1.5} />
-              <span>{company.contact.officeHours}</span>
+              <span className="flex flex-col gap-1">
+                {(company.contact.officeHoursDetail ?? [company.contact.officeHours]).map((line) => (
+                  <span key={line}>{line}</span>
+                ))}
+              </span>
             </li>
           </ul>
         </address>

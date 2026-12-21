@@ -13,15 +13,20 @@ export type ProjectCategory = 'departamentos' | 'casas' | 'comercial' | 'urbaniz
 
 export interface ProjectUnitTypology {
   id: string;
-  name: string; // e.g., "Departamento Tipo A - 2 Dormitorios"
-  bedrooms: number;
-  bathrooms: number;
-  parkingSpaces: number;
-  areaTotalM2: number; // e.g., 92.5
-  areaCoveredM2: number; // e.g., 84.0
-  priceFromUsd?: number; // Optional: e.g., 118500 (if omitted, shows "Consultar precio")
-  floorplanImage: string; // Path to architectural blueprint image
-  availableUnits: number;
+  name: string; // e.g., "Departamento 2 Dormitorios"
+  bedrooms?: number; // Omitir si no está confirmado (se muestra "Consultar")
+  bathroomsLabel?: string; // e.g., "2 completos + 1 social"
+  parkingSpaces?: number;
+  areaTotalM2: number; // Área mínima o única, e.g., 103
+  areaMaxM2?: number; // Si hay rango, e.g., 126 → "103 – 126 m²"
+  areaOptionsM2?: number[]; // Opciones discretas, e.g., [124, 183] → "124 m² y 183 m²"
+  areaCoveredM2?: number;
+  priceFromUsd?: number; // Optional: if omitted, shows "Consultar precio"
+  floorplanImage: string; // Plano arquitectónico o fotografía de ambiente
+  imageKind?: 'plano' | 'ambiente'; // 'ambiente' = "Fotografía referencial de ambiente" (por defecto 'plano')
+  availableUnits?: number; // Omitir si el stock no está confirmado → "Consultar disponibilidad"
+  composition?: string[]; // Ambientes incluidos (sala, comedor, cocina…)
+  note?: string; // Nota de disponibilidad o distribución
 }
 
 export interface ProjectSpec {
@@ -36,8 +41,8 @@ export interface Project {
   tagline: string; // Editorial subtitle
   category: ProjectCategory;
   status: ProjectStatus;
-  completionPercentage: number; // 0 to 100 (for progress bar)
-  estimatedDelivery: string; // e.g., "Diciembre 2026"
+  completionPercentage: number; // 0 to 100 (progress bar only when status === 'en-construccion')
+  estimatedDelivery: string; // e.g., "Diciembre 2026"; "Inmediata" for finished projects
   location: {
     city: string; // "Cuenca"
     sector: string; // e.g., "Sector Puertas del Sol / El Vergel"
@@ -46,7 +51,11 @@ export interface Project {
     coordinates: { lat: number; lng: number };
   };
   featured: boolean;
-  heroImage: string;
+  heroImage: string; // Portada de la ficha ('' = sin fotografías: se muestra un bloque editorial)
+  coverImage?: string; // Imagen de tarjeta en el catálogo (si se omite, usa heroImage)
+  featuredImage?: string; // Foto del bloque destacado de la portada principal (si se omite, usa la portada de tarjeta)
+  coverObjectPosition?: string; // Encuadre CSS de la portada en tarjetas, e.g., 'center top' o 'center 18%'
+  logo?: { light: string; dark: string }; // Logotipo oficial: light = fondos oscuros, dark = fondos claros
   gallery: {
     url: string;
     caption: string;
@@ -58,6 +67,16 @@ export interface Project {
   technicalSpecs: ProjectSpec[];
   typologies: ProjectUnitTypology[];
   brochurePdfUrl?: string;
+  virtualTourUrl?: string; // Recorrido 360° (Google Photosphere / Street View)
+  socialUrl?: string; // Página oficial del proyecto (p. ej. Facebook)
+  /**
+   * true mientras la información técnica (tipologías, áreas, estado) no está
+   * confirmada: la interfaz oculta métricas y muestra un CTA de asesoría directa.
+   */
+  detailsPending?: boolean;
+  configuration?: string; // e.g., "Dos torres · 4 departamentos por planta · 36 departamentos"
+  timeline?: { label: string; date: string }[]; // Historia de obra
+  financing?: boolean; // Muestra la sección de financiamiento hipotecario referencial
 }
 
 /* ------------------------------------------------------------------ */
@@ -81,13 +100,17 @@ export interface CompanyProfile {
   vision: string;
   values: CoreValue[];
   contact: {
-    phoneDisplay: string;
+    phoneDisplay: string; // Celular / WhatsApp visible
     whatsappNumber: string; // Format: "5939XXXXXXXX"
-    emailPrimary: string; // "gerencia@catovi.com"
-    emailSales: string; // "ventas@catovi.com"
+    landlines?: { display: string; tel: string }[]; // Teléfonos fijos, e.g., "(07) 415-0917" → "+59374150917"
+    emailPrimary: string; // "info@catovi.com" (contacto general)
+    emailSales: string; // "ventas@catovi.com" (cotizaciones y asesoría comercial)
+    emailAdmin?: string; // "administracion@catovi.com" (gestión administrativa)
     officeAddress: string;
-    officeHours: string;
+    officeHours: string; // Resumen en una línea
+    officeHoursDetail?: string[]; // Una línea por bloque de días
   };
+  googleRating?: { score: number; reviews: number; url?: string };
   socials: {
     instagram?: string;
     facebook?: string;

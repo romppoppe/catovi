@@ -185,6 +185,7 @@ export default function ProjectGallery({ projectName, images }: ProjectGalleryPr
           aria-label={`Ampliar imagen: ${main.caption}`}
         >
           <ProjectImage
+            warmOverlay
             src={main.url}
             alt={main.caption}
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1600ms] ease-architectural group-hover:scale-105"
@@ -213,6 +214,7 @@ export default function ProjectGallery({ projectName, images }: ProjectGalleryPr
                     aria-label={isLast ? `Ver las ${images.length} imágenes de la galería` : `Ampliar imagen: ${image.caption}`}
                   >
                     <ProjectImage
+                      warmOverlay
                       src={image.url}
                       alt={image.caption}
                       className="h-full w-full object-cover transition-transform duration-[1600ms] ease-architectural group-hover:scale-110"

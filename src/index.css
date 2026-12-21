@@ -36,6 +36,27 @@
 }
 
 @layer components {
+  /*
+   * Gradación de color editorial (Quiet Luxury): unifica fotos de distintas
+   * fuentes con la gama cálida de la portada. Ajuste suave: conserva cielos
+   * naturales, nitidez y contraste limpio, con una calidez piedra mínima.
+   */
+  .img-grade-editorial {
+    filter: saturate(0.94) contrast(1.02) sepia(0.05) brightness(1.01);
+  }
+
+  /* Variante para fotos con un acento de color muy saturado (p. ej. rojo):
+     lo calma sin agrisar la imagen ni perder nitidez. */
+  .img-grade-calm {
+    filter: saturate(0.8) contrast(1) sepia(0.08) brightness(1.01);
+  }
+
+  /* Velo cálido opcional (bronce satinado en luz suave) */
+  .img-grade-overlay {
+    background: linear-gradient(180deg, rgba(197, 160, 89, 0.06) 0%, rgba(184, 134, 11, 0.03) 100%);
+    mix-blend-mode: soft-light;
+  }
+
   /* Contenedor editorial con márgenes generosos */
   .container-editorial {
     @apply mx-auto w-full max-w-editorial px-6 sm:px-10 lg:px-16;

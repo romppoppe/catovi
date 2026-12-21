@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { buildWhatsAppLink, company } from '../../data/company';
 import { getProjectBySlug } from '../../data/projects';
+import CatoviLogo from '../ui/CatoviLogo';
 
 export interface NavItem {
   label: string;
@@ -28,27 +29,6 @@ function hasDarkHero(pathname: string): boolean {
   if (pathname === '/') return true;
   const match = pathname.match(/^\/proyectos\/([^/]+)\/?$/);
   return Boolean(match && getProjectBySlug(match[1]));
-}
-
-function Wordmark({ light }: { light: boolean }) {
-  return (
-    <span className="flex flex-col leading-none">
-      <span
-        className={`font-display text-[1.75rem] font-medium tracking-[0.18em] transition-colors duration-600 ease-architectural ${
-          light ? 'text-white' : 'text-charcoal'
-        }`}
-      >
-        CATOVI
-      </span>
-      <span
-        className={`mt-1 font-sans text-[0.5625rem] font-medium uppercase tracking-architectural transition-colors duration-600 ease-architectural ${
-          light ? 'text-bronze-light' : 'text-bronze'
-        }`}
-      >
-        Constructora
-      </span>
-    </span>
-  );
 }
 
 export default function Navbar() {
@@ -108,7 +88,7 @@ export default function Navbar() {
 
         <nav className="container-editorial flex items-center justify-between" aria-label="Navegación principal">
           <Link to="/" aria-label="Constructora CATOVI — Inicio" className="relative z-[60]">
-            <Wordmark light={lightText} />
+            <CatoviLogo tone={lightText ? 'light' : 'dark'} />
           </Link>
 
           {/* Navegación de escritorio */}

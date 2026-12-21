@@ -64,7 +64,11 @@ const FOCUS_PILLARS = [
 
 export default function AboutPage() {
   const flagship = getFeaturedProjects()[0] ?? projects[0];
-  const storyImage = flagship?.gallery.find((image) => image.type === 'exterior') ?? null;
+  // Fotografía real de Torres de Luca: sala y comedor con luz natural.
+  const storyImage =
+    flagship?.gallery.find((image) => image.url.endsWith('/dpto-tipo2-dormitorios.jpg')) ??
+    flagship?.gallery.find((image) => image.type === 'interior') ??
+    null;
 
   usePageMeta({
     title: 'Nosotros: misión, visión y valores',
@@ -82,7 +86,10 @@ export default function AboutPage() {
             Arquitectura con <em className="italic text-bronze">propósito</em> para Cuenca y el Austro del Ecuador
           </h1>
         </Reveal>
-        <Reveal delay={0.15} className="mt-12 flex flex-col gap-8 border-t border-hairline pt-10 lg:flex-row lg:items-start lg:justify-between">
+        <Reveal
+          delay={0.15}
+          className="mt-12 flex flex-col gap-8 border-t border-hairline pt-10 lg:flex-row lg:items-start lg:justify-between"
+        >
           <div aria-hidden="true" className="h-px w-24 bg-bronze lg:mt-3" />
           <p className="max-w-2xl font-sans text-base leading-relaxed text-slate sm:text-lg">
             Creemos que un buen hogar es la base de una vida mejor. Por eso diseñamos y construimos viviendas que unen
@@ -98,7 +105,12 @@ export default function AboutPage() {
             <Reveal className="lg:col-span-5">
               <figure>
                 <div className="relative aspect-[4/5] overflow-hidden bg-limestone-dark">
-                  <ProjectImage src={storyImage.url} alt={storyImage.caption} className="h-full w-full object-cover" />
+                  <ProjectImage
+                    warmOverlay
+                    src={storyImage.url}
+                    alt={storyImage.caption}
+                    className="h-full w-full object-cover"
+                  />
                 </div>
                 <figcaption className="mt-3 font-sans text-xs text-slate-light">
                   {flagship?.name} · {storyImage.caption}
@@ -125,7 +137,9 @@ export default function AboutPage() {
               {FOCUS_PILLARS.map((pillar, index) => (
                 <li key={pillar.title} className="border-b border-hairline">
                   <Reveal delay={index * 0.08} offset={16} className="grid gap-2 py-6 sm:grid-cols-12 sm:gap-6">
-                    <span className="font-display text-xl text-bronze sm:col-span-1">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="font-display text-xl text-bronze sm:col-span-1">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
                     <h3 className="font-display text-2xl sm:col-span-4">{pillar.title}</h3>
                     <p className="font-sans text-sm leading-relaxed text-slate sm:col-span-7">{pillar.description}</p>
                   </Reveal>
@@ -185,8 +199,8 @@ export default function AboutPage() {
               </h2>
             </div>
             <p className="font-sans text-base leading-relaxed text-white/65 lg:col-span-5 lg:col-start-8 lg:self-end">
-              Cuatro etapas controladas que garantizan que cada proyecto CATOVI se construya con la calidad y en el plazo
-              que comprometemos.
+              Cuatro etapas controladas que garantizan que cada proyecto CATOVI se construya con la calidad y en el
+              plazo que comprometemos.
             </p>
           </Reveal>
 

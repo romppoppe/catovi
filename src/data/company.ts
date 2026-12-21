@@ -4,12 +4,17 @@ import type { CompanyProfile } from '../types';
  * Información institucional oficial de Constructora CATOVI.
  *
  * Reseña, misión, visión y valores: textos oficiales de schema.md.
- * ⚠️ POR CONFIRMAR con gerencia antes de publicar:
- *    - contact.whatsappNumber y contact.phoneDisplay (número provisional 593990000000)
- *    - contact.officeAddress y contact.officeHours
+ * Datos de contacto confirmados por la administración (dic. 2026):
+ *    - Dirección: Manuel Quiroga entre Juan Pío Montúfar y José Vinueza, Sector Diario El Mercurio, Cuenca (010206)
+ *    - Teléfonos fijos: (07) 415-0917 · (07) 421-9259
+ *    - Horario publicado en Google
+ *    - Correos activos: info@catovi.com · ventas@catovi.com · administracion@catovi.com
+ * ⚠️ POR CONFIRMAR:
  *    - legalName (razón social registrada en la Superintendencia de Compañías)
- *    - socials (se muestran en el sitio solo las redes que tengan URL)
  */
+/** Facebook oficial de Torres de Luca. */
+export const TORRES_DE_LUCA_FACEBOOK = 'https://www.facebook.com/TorresDeLuca';
+
 export const company: CompanyProfile = {
   legalName: 'Constructora CATOVI',
   brandName: 'CATOVI',
@@ -32,8 +37,7 @@ export const company: CompanyProfile = {
     {
       id: 'puntualidad',
       title: 'Puntualidad',
-      description:
-        'Planificamos cada obra con cronogramas rigurosos para entregar su hogar en la fecha comprometida.',
+      description: 'Planificamos cada obra con cronogramas rigurosos para entregar su hogar en la fecha comprometida.',
       iconName: 'Clock',
     },
     {
@@ -66,29 +70,35 @@ export const company: CompanyProfile = {
     },
   ],
   contact: {
-    phoneDisplay: '+593 99 000 0000', // ⚠️ PROVISIONAL — confirmar
-    whatsappNumber: '593990000000', // ⚠️ PROVISIONAL — confirmar (formato 5939XXXXXXXX)
-    emailPrimary: 'gerencia@catovi.com',
+    // ⚠️ Confirmar con la administradora que sigue siendo el WhatsApp comercial activo.
+    phoneDisplay: '+593 98 507 1122',
+    whatsappNumber: '593985071122',
+    landlines: [
+      { display: '(07) 415-0917', tel: '+59374150917' },
+      { display: '(07) 421-9259', tel: '+59374219259' },
+    ],
+    emailPrimary: 'info@catovi.com',
     emailSales: 'ventas@catovi.com',
-    officeAddress: 'Cuenca, Azuay — Ecuador', // ⚠️ PROVISIONAL — agregar calle y número de la oficina
-    officeHours: 'Lunes a viernes, 08:30 – 17:30 · Sábados con cita previa', // ⚠️ PROVISIONAL — confirmar
+    emailAdmin: 'administracion@catovi.com',
+    officeAddress:
+      'Manuel Quiroga entre Juan Pío Montúfar y José Vinueza, Sector Diario El Mercurio, Cuenca (010206), Ecuador',
+    // Horario según Google.
+    officeHours: 'Lunes a viernes: 08:00 – 12:30 y 14:30 – 18:00 | Sábados y domingos: Cerrado',
+    officeHoursDetail: ['Lunes a viernes: 08:00 – 12:30 y 14:30 – 18:00', 'Sábados y domingos: Cerrado'],
   },
+  // Calificación pública en Google (dic. 2026).
+  googleRating: { score: 5, reviews: 5 },
   socials: {
-    // Agregue aquí las URL oficiales cuando estén confirmadas, por ejemplo:
+    // Página oficial de Facebook de Torres de Luca (enlace confirmado por la administración).
+    facebook: TORRES_DE_LUCA_FACEBOOK,
+    // Agregue aquí las demás URL oficiales cuando estén confirmadas, por ejemplo:
     // instagram: 'https://www.instagram.com/usuario-oficial',
-    // facebook: 'https://www.facebook.com/pagina-oficial',
     // linkedin: 'https://www.linkedin.com/company/empresa-oficial',
   },
 };
 
 /**
- * Correo corporativo de atención general que se muestra en /contacto.
- * ⚠️ POR CONFIRMAR: crear el buzón info@catovi.com en cPanel (o cambiarlo por ventas@).
- */
-export const CORPORATE_EMAIL = 'info@catovi.com';
-
-/**
- * Ubicación de la oficina para el mapa de /contacto (Torres de Luca, Cuenca).
+ * Ubicación de la oficina para el mapa de /contacto (Torres de Luca, Sector Diario El Mercurio, Cuenca).
  */
 export const OFFICE_LOCATION = {
   lat: -2.9170257,
@@ -98,15 +108,21 @@ export const OFFICE_LOCATION = {
 } as const;
 
 /** Mensaje predeterminado para iniciar una asesoría por WhatsApp. */
-export const DEFAULT_WHATSAPP_MESSAGE =
-  'Hola, CATOVI. Me gustaría recibir asesoría sobre sus proyectos en Cuenca.';
+export const DEFAULT_WHATSAPP_MESSAGE = 'Hola, CATOVI. Me gustaría recibir asesoría sobre sus proyectos en Cuenca.';
 
 /** Construye un enlace Click-to-Chat de WhatsApp con mensaje prellenado. */
 export function buildWhatsAppLink(message: string = DEFAULT_WHATSAPP_MESSAGE): string {
   return `https://wa.me/${company.contact.whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
-/** Enlace telefónico (tel:) a partir del número de contacto. */
+/** Enlace telefónico (tel:) al celular comercial. */
 export function buildPhoneLink(): string {
   return `tel:+${company.contact.whatsappNumber}`;
+}
+
+/** Calificación de Google en formato sobrio: "5.0 ★ (5 opiniones en Google)". */
+export function getGoogleRatingLabel(): string | null {
+  const rating = company.googleRating;
+  if (!rating) return null;
+  return `${rating.score.toFixed(1)} ★ (${rating.reviews} ${rating.reviews === 1 ? 'opinión' : 'opiniones'} en Google)`;
 }

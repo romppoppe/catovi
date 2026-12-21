@@ -12,20 +12,22 @@
 - **Routing:** React Router DOM v6 (`BrowserRouter` with `.htaccess` SPA fallback rule for cPanel Apache).
 - **Content & Lead Capture:**
   - **Catalog Data:** Strongly-typed local TypeScript data layer (`src/data/projects.ts`) for instant load speeds and zero database latency, easily upgradeable to Supabase/Firestore if a dynamic CMS is added later.
-  - **Lead & Appointment Engine:** Custom PHP mail handler (`public/contact.php`, served at `/contact.php`) using cPanel `mail()` with an on-domain sender (`no-reply@catovi.com`, SPF/DKIM) (`gerencia@catovi.com` / `ventas@catovi.com` on `premium52.web-hosting.com`) + direct WhatsApp Click-to-Chat deep linking with pre-filled project context.
+  - **Lead & Appointment Engine:** Custom PHP mail handler (`public/contact.php`, served at `/contact.php`) using cPanel `mail()` with an on-domain sender (`noreply@catovi.com`, SPF/DKIM). Routing: commercial requests ("Cotizar departamento", "Agendar visita al proyecto" or any request with a selected project) go to `ventas@catovi.com`; the rest ("Información general", "Proyectos futuros") go to `info@catovi.com`. Reply-To is the client. Mailboxes on `premium52.web-hosting.com` + direct WhatsApp Click-to-Chat deep linking with pre-filled project context.
 
 ## 3. Directory Structure
 ```text
 catovi-web/
 ├── public/
 │   ├── .htaccess                  # Apache SPA routing + GZIP + browser caching
-│   ├── contact.php                # PHP mailer for leads (honeypot, validation, rate limit)
+│   ├── contact.php                # PHP mailer for leads (routing ventas/info, honeypot, validation, rate limit)
+│   ├── favicon.svg                # CATOVI monogram (charcoal #121212, ivory #F8F7F4, bronze #C5A059)
 │   ├── robots.txt
 │   ├── sitemap.xml
 │   └── assets/
-│       ├── brand/                 # logo-catovi-dark.svg, logo-catovi-light.svg
+│       ├── brand/                 # catovi-logo-{dark,light}.svg, torres-de-luca-logo-{dark,light}.svg (text outlined as paths)
 │       └── projects/
-│           └── torres-de-luca/    # Renders, floorplans (PDF/WebP), brochure
+│           ├── torres-de-luca/    # Renders, floorplans (PDF/WebP), brochure
+│           └── portales-del-rio/  # Official photos pending (referential images in use)
 ├── src/
 │   ├── components/
 │   │   ├── layout/
@@ -74,3 +76,8 @@ catovi-web/
 - **Performance:** All architectural renders must use lazy loading (`loading="lazy"`), explicit aspect ratios to prevent CLS, and WebP format where possible.
 - **Mobile-First Luxury:** Touch-friendly floorplan tabs, responsive typography (`clamp()`), and bottom-anchored mobile CTA bar on project detail pages.
 - **Strict Typing:** Zero `any` types; all components consume interfaces defined in `src/types/index.ts`.
+
+## Brand & Imagery (December 2026)
+- Logos: SVG files in `public/assets/brand/` (CATOVI window/C + wordmark; Torres de Luca two-tower silhouette + wordmark) in charcoal #121212 / ivory #F8F7F4 with bronze #C5A059. `CatoviLogo.tsx` crossfades dark/light versions in Navbar and Footer; the Torres de Luca logo appears in its detail page and the home flagship block. `public/favicon.svg` uses the CATOVI window/C mark.
+- Project names use `ProjectWordmark` (connector words in bronze italic).
+- `ProjectImage` applies an editorial color grade by default (with a stronger `img-grade-calm` variant for photos with intense blue sky or saturated reds, listed in `CALM_TONE_IMAGES`) (`colorGrade="editorial"`: slight desaturation, softened contrast, light warm sepia) and an optional `warmOverlay`. Floorplans use `colorGrade="raw"`.

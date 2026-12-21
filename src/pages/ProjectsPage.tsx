@@ -31,7 +31,10 @@ function isFilterValue(value: string | null): value is FilterValue {
 }
 
 function filterProjects(filter: FilterOption) {
-  return filter.statuses.length === 0 ? projects : projects.filter((project) => filter.statuses.includes(project.status));
+  // Los proyectos con información pendiente solo aparecen en "Todos" (su estado aún no se publica).
+  return filter.statuses.length === 0
+    ? projects
+    : projects.filter((project) => !project.detailsPending && filter.statuses.includes(project.status));
 }
 
 export default function ProjectsPage() {
@@ -58,7 +61,7 @@ export default function ProjectsPage() {
   usePageMeta({
     title: 'Proyectos inmobiliarios en Cuenca',
     description:
-      'Portafolio de obras terminadas de Constructora CATOVI en Cuenca. Conozca Torres de Luca: departamentos de 1, 2 y 3 dormitorios con entrega inmediata.',
+      'Portafolio de Constructora CATOVI en Cuenca: Torres de Luca, departamentos de 1, 2 y 3 dormitorios con entrega inmediata, y Portales del Río.',
   });
 
   const selectFilter = (value: FilterValue) => {
@@ -84,7 +87,8 @@ export default function ProjectsPage() {
             <p className="font-sans text-base leading-relaxed text-slate">
               Cada obra de CATOVI se concibe para integrarse a la ciudad con arquitectura contemporánea, ingeniería
               rigurosa y espacios pensados para la vida cotidiana. Torres de Luca, nuestra obra insignia, ya está
-              terminada y cuenta con departamentos disponibles para entrega inmediata.
+              terminada y cuenta con departamentos disponibles para entrega inmediata. Conozca también Portales del
+              Río.
             </p>
           </Reveal>
         </div>

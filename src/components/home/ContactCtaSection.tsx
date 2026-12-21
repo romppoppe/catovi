@@ -50,10 +50,19 @@ export default function ContactCtaSection() {
               <li className="flex gap-4 py-5">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-bronze-light" strokeWidth={1.5} aria-hidden="true" />
                 <div>
-                  <p className="text-eyebrow uppercase text-white/45">Teléfono</p>
+                  <p className="text-eyebrow uppercase text-white/45">Teléfonos</p>
                   <a href={buildPhoneLink()} className="mt-1 block text-white/85 transition-colors hover:text-white">
                     {company.contact.phoneDisplay}
                   </a>
+                  {company.contact.landlines?.map((line) => (
+                    <a
+                      key={line.tel}
+                      href={`tel:${line.tel}`}
+                      className="mt-1 block text-white/85 transition-colors hover:text-white"
+                    >
+                      {line.display}
+                    </a>
+                  ))}
                 </div>
               </li>
               <li className="flex gap-4 py-5">
@@ -79,7 +88,11 @@ export default function ContactCtaSection() {
                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-bronze-light" strokeWidth={1.5} aria-hidden="true" />
                 <div>
                   <p className="text-eyebrow uppercase text-white/45">Horario</p>
-                  <p className="mt-1 text-white/85">{company.contact.officeHours}</p>
+                  {(company.contact.officeHoursDetail ?? [company.contact.officeHours]).map((line) => (
+                    <p key={line} className="mt-1 text-white/85">
+                      {line}
+                    </p>
+                  ))}
                 </div>
               </li>
             </ul>

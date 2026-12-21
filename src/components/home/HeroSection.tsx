@@ -3,9 +3,10 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import ProjectImage from '../ui/ProjectImage';
 import {
-  getAvailableUnits,
+  getAvailabilityLabel,
   getFeaturedProjects,
   getProjectBySlug,
+  getTypologySummary,
   isUnderConstruction,
   PROJECT_STATUS_LABELS,
   projects,
@@ -27,16 +28,14 @@ export default function HeroSection() {
   if (!project) return null;
 
   const underConstruction = isUnderConstruction(project);
-  const availableUnits = getAvailableUnits(project);
+  const typologySummary = getTypologySummary(project);
 
   return (
-    <section
-      className="relative flex min-h-screen items-end overflow-hidden bg-charcoal"
-      aria-labelledby="hero-titulo"
-    >
+    <section className="relative flex min-h-screen items-end overflow-hidden bg-charcoal" aria-labelledby="hero-titulo">
       {/* Fotografía con zoom sutil */}
       <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
         <ProjectImage
+          warmOverlay
           src={project.heroImage}
           alt=""
           loading="eager"
@@ -46,8 +45,14 @@ export default function HeroSection() {
       </div>
 
       {/* Degradados superior (Navbar) e inferior (texto editorial) */}
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-charcoal/80 via-charcoal/30 to-transparent" />
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[75%] bg-gradient-to-t from-charcoal via-charcoal/70 to-transparent" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-charcoal/80 via-charcoal/30 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-[75%] bg-gradient-to-t from-charcoal via-charcoal/70 to-transparent"
+      />
       <div aria-hidden="true" className="absolute inset-0 bg-charcoal/15" />
 
       <div className="container-editorial relative z-10 pb-28 pt-40 lg:pb-32">
@@ -109,27 +114,23 @@ export default function HeroSection() {
             ) : (
               <>
                 <div>
-                  <dt className="text-eyebrow uppercase text-white/50">Unidades disponibles</dt>
-                  <dd className="mt-2 font-display text-4xl font-light text-white">
-                    {availableUnits > 0 ? availableUnits : 'Consultar'}
-                  </dd>
+                  <dt className="text-eyebrow uppercase text-white/50">Disponibilidad</dt>
+                  <dd className="mt-2 font-display text-2xl font-light text-white">{getAvailabilityLabel(project)}</dd>
                 </div>
                 <div className="mt-8">
                   <dt className="text-eyebrow uppercase text-white/50">Estado</dt>
-                  <dd className="mt-2 text-sm text-white/85">Obra terminada · {PROJECT_STATUS_LABELS[project.status]}</dd>
+                  <dd className="mt-2 text-sm text-white/85">
+                    Obra terminada · {PROJECT_STATUS_LABELS[project.status]}
+                  </dd>
                 </div>
               </>
             )}
-            <div className="mt-8">
-              <dt className="text-eyebrow uppercase text-white/50">Tipologías</dt>
-              <dd className="mt-2 text-sm text-white/85">
-                {Array.from(new Set(project.typologies.map((typology) => typology.bedrooms)))
-                  .sort((a, b) => a - b)
-                  .join(', ')
-                  .replace(/, (\d+)$/, ' y $1')}{' '}
-                dormitorios
-              </dd>
-            </div>
+            {typologySummary && (
+              <div className="mt-8">
+                <dt className="text-eyebrow uppercase text-white/50">Tipologías</dt>
+                <dd className="mt-2 text-sm text-white/85">{typologySummary}</dd>
+              </div>
+            )}
           </motion.dl>
         </div>
       </div>

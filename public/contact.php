@@ -23,17 +23,29 @@ declare(strict_types=1);
 /* Configuración                                                       */
 /* ------------------------------------------------------------------ */
 
-/** Buzón que recibe las solicitudes. */
-const RECIPIENT_EMAIL = 'ventas@catovi.com';
+/**
+ * Enrutamiento de buzones:
+ *  - SALES_EMAIL recibe lo comercial: "Cotizar departamento", "Agendar visita
+ *    al proyecto" y cualquier solicitud con un proyecto seleccionado.
+ *  - INFO_EMAIL recibe el resto ("Información general", "Proyectos futuros").
+ */
+const SALES_EMAIL = 'ventas@catovi.com';
+const INFO_EMAIL = 'info@catovi.com';
+
+/** Asuntos del formulario que siempre se consideran comerciales. */
+const COMMERCIAL_SUBJECTS = ['Cotizar departamento', 'Agendar visita al proyecto'];
+
+/** Tipos de consulta comerciales (LeadInquiry.inquiryType). */
+const COMMERCIAL_INQUIRY_TYPES = ['cotizacion-unidad', 'agendar-visita', 'descargar-brochure'];
 
 /** Copia (deje '' para no enviar copia). */
-const CC_EMAIL = 'gerencia@catovi.com';
+const CC_EMAIL = '';
 
 /**
  * Remitente técnico. Debe pertenecer al dominio catovi.com para cumplir
  * SPF/DMARC en cPanel. Créelo como buzón o reenviador en cPanel → Correo.
  */
-const FROM_EMAIL = 'no-reply@catovi.com';
+const FROM_EMAIL = 'noreply@catovi.com';
 const FROM_NAME = 'Sitio web CATOVI';
 
 /** Límite de envíos por IP dentro de la ventana de tiempo (anti-abuso). */
@@ -296,6 +308,16 @@ if (!check_rate_limit($ip)) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Enrutamiento                                                        */
+/* ------------------------------------------------------------------ */
+
+$isCommercial = in_array($subjectLabel, COMMERCIAL_SUBJECTS, true)
+    || in_array($inquiryType, COMMERCIAL_INQUIRY_TYPES, true)
+    || $projectSlug !== ''
+    || $projectName !== '';
+$recipient = $isCommercial ? SALES_EMAIL : INFO_EMAIL;
+
+/* ------------------------------------------------------------------ */
 /* Composición del correo                                              */
 /* ------------------------------------------------------------------ */
 
@@ -358,7 +380,7 @@ if (CC_EMAIL !== '') {
 /* ------------------------------------------------------------------ */
 
 // "-f" fija el remitente del sobre (Return-Path) en el dominio propio: clave para SPF.
-$sent = @mail(RECIPIENT_EMAIL, encode_header($subject), $body, implode("\r\n", $headers), '-f' . FROM_EMAIL);
+$sent = @mail($recipient, encode_header($subject), $body, implode("\r\n", $headers), '-f' . FROM_EMAIL);
 
 if (!$sent) {
     error_log('[CATOVI contact.php] mail() falló para la solicitud de ' . $email);

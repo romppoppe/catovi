@@ -56,6 +56,9 @@ export interface Project {
   technicalSpecs: ProjectSpec[];
   typologies: ProjectUnitTypology[];
   brochurePdfUrl?: string;
+  virtualTourUrl?: string;    // Google Photosphere / 360° tour; shows "Explorar vista 360°" (new tab)
+  socialUrl?: string;         // Official project social page, e.g. "https://www.facebook.com/TorresDeLuca"
+  detailsPending?: boolean;   // true = no published technical data; UI hides status/category/metrics and shows advisory CTA
 }
 ```
 
@@ -81,8 +84,9 @@ export interface CompanyProfile {
   contact: {
     phoneDisplay: string;
     whatsappNumber: string;   // Format: "5939XXXXXXXX"
-    emailPrimary: string;     // "gerencia@catovi.com"
-    emailSales: string;       // "ventas@catovi.com"
+    emailPrimary: string;     // "info@catovi.com" (contacto general)
+    emailSales: string;       // "ventas@catovi.com" (cotizaciones y asesoría comercial)
+    emailAdmin?: string;      // "administracion@catovi.com" (gestión administrativa)
     officeAddress: string;
     officeHours: string;
   };
@@ -130,3 +134,17 @@ export interface LeadInquiry {
 - `ProjectStatus` enum is unchanged: `'en-planos' | 'en-construccion' | 'entrega-inmediata' | 'entregado'`.
 - Progress bar and "Entrega estimada" are rendered only for `en-construccion` (helper `isUnderConstruction` in `src/data/projects.ts`). Finished projects (`entrega-inmediata`, `entregado`) show "Obra terminada" and available units instead.
 - The `/proyectos` catalog only renders status filters that have at least one project, so no empty tabs or "Próximamente" states appear. As of December 2026 CATOVI has no projects under construction.
+
+## 5. Second Project: Portales del Río (`portales-del-rio`)
+- Only confirmed data is shown: name, "Cuenca, Ecuador" and the message *"Información técnica y disponibilidad próximamente. Solicite asesoría directa."*
+- `detailsPending: true`. Required fields (`status`, `category`, `location.sector`, map) hold neutral placeholders that the UI does not display. Highlights, amenities, specs and typologies are empty arrays. No prices, areas or invented descriptions.
+- Gallery uses referential photos (labeled "Imagen referencial") until official images exist in `/public/assets/projects/portales-del-rio/`.
+- Status badge reads "Asesoría directa" (`getStatusLabel`). Pending projects appear only under the "Todos" filter. CTAs go to `/contacto?proyecto=portales-del-rio` and `mailto:ventas@catovi.com`.
+
+## 6. Real Data Update (21 Dec 2026)
+- `ProjectUnitTypology`: `bedrooms`, `parkingSpaces`, `areaCoveredM2` and `availableUnits` are optional (omitted = not confirmed; UI shows "Consultar"). New: `bathroomsLabel`, `areaMaxM2` (range), `areaOptionsM2` (discrete options), `imageKind: 'plano' | 'ambiente'`, `composition[]`, `note`. `bathrooms` was replaced by `bathroomsLabel`.
+- `Project`: new optional `coverImage` (catalog card), `logo { light, dark }`, `configuration`, `timeline[]`, `financing`.
+- `CompanyProfile.contact`: new `landlines[]`, `officeHoursDetail[]`; new `googleRating { score, reviews }`.
+- Torres de Luca uses 11 real local photos (`/assets/projects/torres-de-luca/*.jpg`); `USE_REMOTE_PLACEHOLDERS` is a per-project record (`torres-de-luca: false`, `portales-del-rio: true`).
+- No brochure PDF link until the file exists. No interest rates are published in the financing section.
+- Visual adjustments (21 Dec 2026): `Project.coverObjectPosition` (card framing); Torres de Luca logos are the official PNGs `public/assets/brand/torres-de-luca-logo-{dark,light}.png` (shown with `colorGrade="raw"`). Portales del Río has `heroImage: ''` and an empty gallery: the UI renders `ProjectPhotoPlaceholder` ("Fotografías próximamente · Vista 360° disponible"). The site no longer loads any external (Unsplash) images.

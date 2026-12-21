@@ -5,7 +5,7 @@ import { AlertCircle, ArrowRight, Check, ChevronDown, Loader2 } from 'lucide-rea
 import type { InquiryType, LeadInquiry, Project, ProjectUnitTypology } from '../../types';
 import { WhatsAppIcon } from '../layout/WhatsAppFloat';
 import { buildWhatsAppLink, company } from '../../data/company';
-import { formatAreaM2, getProjectBySlug, projects } from '../../data/projects';
+import { formatTypologyArea, getProjectBySlug, isDetailsPending, projects } from '../../data/projects';
 
 /* ------------------------------------------------------------------ */
 /* Configuración                                                       */
@@ -107,7 +107,10 @@ function buildInitialValues(initialProjectSlug?: string, initialTypologyId?: str
   let message = '';
   if (project && typology) {
     subject = 'cotizar';
-    message = `Me interesa el ${typology.name} (${formatAreaM2(typology.areaTotalM2)}) en ${project.name}. Quisiera conocer su precio, la disponibilidad de unidades para entrega inmediata y las formas de pago.`;
+    message = `Me interesa la tipología ${typology.name} (${formatTypologyArea(typology)}) en ${project.name}. Quisiera conocer su precio, la disponibilidad de unidades para entrega inmediata y las formas de pago.`;
+  } else if (project && isDetailsPending(project)) {
+    subject = 'informacion';
+    message = `Me interesa recibir información y disponibilidad de ${project.name}. Solicito asesoría directa.`;
   } else if (project) {
     subject = 'visita';
     message = `Me interesa conocer los departamentos disponibles en ${project.name} y agendar una visita para recorrer el proyecto.`;
@@ -250,7 +253,7 @@ export default function ContactForm({ initialProjectSlug, initialTypologyId }: C
     const lines = [`Hola, ${company.brandName}. Les escribo desde el sitio web.`, ''];
     lines.push(`*Asunto:* ${subjectOption.label}`);
     if (selectedProject) lines.push(`*Proyecto:* ${selectedProject.name}`);
-    if (selectedTypology) lines.push(`*Tipología:* ${selectedTypology.name} (${formatAreaM2(selectedTypology.areaTotalM2)})`);
+    if (selectedTypology) lines.push(`*Tipología:* ${selectedTypology.name} (${formatTypologyArea(selectedTypology)})`);
     if (values.fullName.trim()) lines.push(`*Nombre:* ${values.fullName.trim()}`);
     if (values.phone.trim()) lines.push(`*Teléfono:* ${values.phone.trim()}`);
     if (values.email.trim()) lines.push(`*Correo:* ${values.email.trim()}`);
@@ -361,7 +364,7 @@ export default function ContactForm({ initialProjectSlug, initialTypologyId }: C
         <p className="mt-6 max-w-lg font-sans text-sm leading-relaxed text-slate">
           Un asesor de {company.brandName} revisará su solicitud
           {selectedProject ? ` sobre ${selectedProject.name}` : ''} y se comunicará con usted dentro del horario de
-          atención: {company.contact.officeHours.toLowerCase()}.
+          atención ({(company.contact.officeHoursDetail?.[0] ?? company.contact.officeHours).toLowerCase()}).
         </p>
         <div className="mt-10 flex flex-col gap-4 sm:flex-row">
           <button type="button" onClick={openWhatsApp} className="btn-primary">
@@ -502,7 +505,10 @@ export default function ContactForm({ initialProjectSlug, initialTypologyId }: C
                   {[{ id: '', label: 'Aún no lo decido', detail: 'Quiero asesoría' }, ...selectedProject.typologies.map((typology) => ({
                     id: typology.id,
                     label: typology.name.replace(/^Departamento\s+/i, ''),
-                    detail: `${formatAreaM2(typology.areaTotalM2)} · ${typology.availableUnits > 0 ? `${typology.availableUnits} disponibles` : 'Agotado'}`,
+                    detail:
+                      typology.availableUnits === undefined
+                        ? formatTypologyArea(typology)
+                        : `${formatTypologyArea(typology)} · ${typology.availableUnits > 0 ? `${typology.availableUnits} disponibles` : 'Agotado'}`,
                   }))].map((option) => {
                     const checked = values.typologyId === option.id;
                     return (

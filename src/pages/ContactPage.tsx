@@ -3,7 +3,7 @@ import { Clock, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
 import ContactForm from '../components/contact/ContactForm';
 import Reveal from '../components/ui/Reveal';
 import { WhatsAppIcon } from '../components/layout/WhatsAppFloat';
-import { buildPhoneLink, buildWhatsAppLink, company, CORPORATE_EMAIL, OFFICE_LOCATION } from '../data/company';
+import { buildPhoneLink, buildWhatsAppLink, company, getGoogleRatingLabel, OFFICE_LOCATION } from '../data/company';
 import { getProjectBySlug } from '../data/projects';
 import { usePageMeta } from '../hooks/usePageMeta';
 
@@ -19,6 +19,8 @@ export default function ContactPage() {
       'Solicite asesoría o cotice su departamento con Constructora CATOVI en Cuenca. Escríbanos por WhatsApp o complete el formulario y un asesor le contactará.',
   });
 
+  const ratingLabel = getGoogleRatingLabel();
+
   const contactItems = [
     {
       label: 'Oficina',
@@ -28,16 +30,29 @@ export default function ContactPage() {
     {
       label: 'Horario de atención',
       Icon: Clock,
-      content: <span>{company.contact.officeHours}</span>,
+      content: (
+        <span className="flex flex-col gap-1">
+          {(company.contact.officeHoursDetail ?? [company.contact.officeHours]).map((line) => (
+            <span key={line}>{line}</span>
+          ))}
+        </span>
+      ),
     },
     {
-      label: 'Teléfono / WhatsApp',
+      label: 'Teléfonos / WhatsApp',
       Icon: Phone,
       content: (
         <span className="flex flex-col gap-1">
           <a href={buildPhoneLink()} className="transition-colors hover:text-bronze">
+            <span className="text-slate-light">Celular · </span>
             {company.contact.phoneDisplay}
           </a>
+          {company.contact.landlines?.map((line) => (
+            <a key={line.tel} href={`tel:${line.tel}`} className="transition-colors hover:text-bronze">
+              <span className="text-slate-light">Fijo · </span>
+              {line.display}
+            </a>
+          ))}
           <a
             href={buildWhatsAppLink()}
             target="_blank"
@@ -54,13 +69,20 @@ export default function ContactPage() {
       label: 'Correo',
       Icon: Mail,
       content: (
-        <span className="flex flex-col gap-1">
-          <a href={`mailto:${CORPORATE_EMAIL}`} className="transition-colors hover:text-bronze">
-            {CORPORATE_EMAIL}
+        <span className="flex flex-col gap-2">
+          <a href={`mailto:${company.contact.emailPrimary}`} className="transition-colors hover:text-bronze">
+            {company.contact.emailPrimary}
           </a>
           <a href={`mailto:${company.contact.emailSales}`} className="text-slate transition-colors hover:text-bronze">
-            Ventas: {company.contact.emailSales}
+            <span className="text-slate-light">Ventas · </span>
+            {company.contact.emailSales}
           </a>
+          {company.contact.emailAdmin && (
+            <a href={`mailto:${company.contact.emailAdmin}`} className="text-slate transition-colors hover:text-bronze">
+              <span className="text-slate-light">Administración · </span>
+              {company.contact.emailAdmin}
+            </a>
+          )}
         </span>
       ),
     },
@@ -112,10 +134,16 @@ export default function ContactPage() {
               <div className="border border-hairline bg-surface">
                 <div className="border-b border-hairline p-8">
                   <span className="eyebrow">Oficina {company.city}</span>
-                  <p className="mt-5 font-display text-3xl font-light leading-tight">
-                    {company.legalName}
-                  </p>
+                  <p className="mt-5 font-display text-3xl font-light leading-tight">{company.legalName}</p>
                   <p className="mt-2 font-sans text-sm text-slate">{company.region}</p>
+                  {ratingLabel && (
+                    <p className="mt-5 inline-flex items-center gap-2 border border-hairline px-3 py-1.5 font-sans text-xs text-charcoal">
+                      <span className="text-bronze" aria-hidden="true">
+                        ★
+                      </span>
+                      {ratingLabel}
+                    </p>
+                  )}
                 </div>
 
                 <ul className="divide-y divide-hairline">
